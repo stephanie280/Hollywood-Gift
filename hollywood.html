@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hollywood Gift</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #ffe4ec;
+      text-align: center;
+    }
+
+    header {
+      background-color: #ff99c8;
+      padding: 20px;
+      color: white;
+      font-size: 32px;
+      font-family: 'Pacifico', cursive;
+      animation: slideDown 1s ease;
+    }
+
+    .instruction {
+      font-size: 20px;
+      margin-top: 10px;
+      color: #cc0066;
+      font-weight: bold;
+    }
+
+    .visitor-counter,
+    .timer {
+      font-size: 16px;
+      margin: 10px;
+      color: #99004d;
+    }
+
+    .boxes {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .box-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .box {
+      width: 120px;
+      height: 120px;
+      font-size: 60px;
+      background-color: #fff0f6;
+      border: 3px solid #ff66a3;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(255, 102, 163, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+
+    .box:hover {
+      transform: scale(1.07);
+      box-shadow: 0 6px 20px rgba(255, 102, 163, 0.6);
+    }
+
+    .box.disabled {
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    .box-number {
+      margin-top: 10px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #66004d;
+      font-family: 'Pacifico', cursive;
+    }
+
+    .gift-result {
+      margin-top: 30px;
+      font-size: 22px;
+      color: #cc0066;
+      font-weight: bold;
+      animation: slideUp 1s ease;
+    }
+
+    .claim-button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 18px;
+      background-color: #ff66a3;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .claim-button:hover {
+      background-color: #e05592;
+    }
+
+    footer {
+      margin-top: 50px;
+      font-size: 14px;
+      color: #660033;
+      padding: 20px;
+    }
+
+    @keyframes slideDown {
+      0% {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      0% {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    Welcome to Hollywood Gift<br />
+    <span style="font-size: 18px;">Click a box to reveal your gift</span>
+  </header>
+
+  <div class="visitor-counter" id="visitorCounter"></div>
+  <div class="timer" id="countdown"></div>
+
+  <div class="instruction">🎁 Click on a box to reveal your gift 🎁</div>
+
+  <div class="boxes">
+    <div class="box-container">
+      <div class="box" onclick="revealGift(1)">💡</div>
+      <div class="box-number">Box 1</div>
+    </div>
+    <div class="box-container">
+      <div class="box" onclick="revealGift(2)">💡</div>
+      <div class="box-number">Box 2</div>
+    </div>
+    <div class="box-container">
+      <div class="box" onclick="revealGift(3)">💡</div>
+      <div class="box-number">Box 3</div>
+    </div>
+  </div>
+
+  <div class="gift-result" id="giftResult"></div>
+
+  <div style="margin-top: 40px;">
+    <button id="shareBtn" class="claim-button" style="background-color:#99004d;">
+      📤 Share with friends
+    </button>
+    <div id="shareMsg" style="margin-top:10px; color:#660033; font-weight:bold;"></div>
+  </div>
+
+  <footer>
+    Thank you for visiting and good luck!<br />
+    Hollywood Gift Team
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script>
+    let clicked = false;
+
+    const gifts = {
+      1: "🎉 You won €180,000 + iPhone 15 Pro Max",
+      2: "🎉 You won iPhone 15 + Toyota Land Cruiser 2024",
+      3: "🎉 You won €50,000"
+    };
+
+    function revealGift(boxNumber) {
+      if (clicked) return;
+      clicked = true;
+
+      const boxes = document.querySelectorAll('.box');
+      boxes.forEach((box) => box.classList.add('disabled'));
+
+      document.getElementById('giftResult').innerHTML = `
+        ${gifts[boxNumber]}<br />
+        <button class="claim-button" onclick="claimGift(${boxNumber})">🎁 Claim my gift</button>
+      `;
+
+      confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+    }
+
+    function claimGift(boxNumber) {
+      const message = encodeURIComponent(
+        `Hi, I opened box ${boxNumber} and I won: ${gifts[boxNumber]}`
+      );
+      window.open(`https://wa.me/22999775173?text=${message}`, '_blank');
+    }
+
+    // Random visitors count
+    document.getElementById(
+      'visitorCounter'
+    ).textContent = `🔥 ${Math.floor(Math.random() * 4000 + 1000)} users online!`;
+
+    // Countdown timer (3 minutes)
+    let seconds = 180;
+    const timer = setInterval(() => {
+      const min = Math.floor(seconds / 60);
+      const sec = seconds % 60;
+      document.getElementById(
+        'countdown'
+      ).textContent = `⏳ Time left: ${min}:${sec.toString().padStart(2, '0')}`;
+      seconds--;
+      if (seconds < 0) clearInterval(timer);
+    }, 1000);
+
+    // Share button functionality
+    const shareBtn = document.getElementById('shareBtn');
+    const shareMsg = document.getElementById('shareMsg');
+
+    shareBtn.addEventListener('click', () => {
+      const shareData = {
+        title: document.title,
+        text: 'Try your luck with Hollywood Gift! 🎁',
+        url: window.location.href
+      };
+
+      if (navigator.share) {
+        navigator.share(shareData).then(() => {
+          shareMsg.textContent = "Thanks for sharing!";
+        }).catch(() => {
+          shareMsg.textContent = "Sharing failed or cancelled.";
+        });
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          shareMsg.textContent = "Link copied to clipboard! Share it with your friends.";
+        }).catch(() => {
+          shareMsg.textContent = "Please copy the link manually: " + window.location.href;
+        });
+      } else {
+        shareMsg.textContent = "Please copy the link manually: " + window.location.href;
+      }
+    });
+  </script>
+</body>
+</html>
